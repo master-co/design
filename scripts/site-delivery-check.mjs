@@ -35,6 +35,12 @@ for (const step of site.steps.slice(site.steps.indexOf(planStep) + 1)) {
 const tested = checkWorkflow.jobs.check.steps.find(step => step.uses?.startsWith('actions/upload-artifact@') && step.with.path === 'site/out')
 assert.equal(tested?.with.name, 'master-design-site-${{ github.sha }}')
 assert.equal(tested.with['include-hidden-files'], true, 'Keep every tested output file')
+assert.equal(tested.if, 'inputs.retain-site', 'Upload the tested output only for a delivery')
+assert.equal(deployWorkflow.jobs.validation.with?.['retain-site'], true, 'The delivery asks validation to keep its tested output')
+for (const step of checkWorkflow.jobs.check.steps.filter(step => step.uses?.startsWith('actions/upload-artifact@'))) {
+  assert.ok(step.if === 'failure()' || step === tested, `Upload diagnostics only when a check fails: ${step.with.name}`)
+  assert.ok(Number.isInteger(step.with['retention-days']) && step.with['retention-days'] <= 7, `Bound the retention of ${step.with.name}`)
+}
 const checkRuns = checkWorkflow.jobs.check.steps.map(step => step.run ?? '')
 assert.ok(checkRuns.indexOf('bun run check') >= 0, 'Validation runs the delivery checks and tests through bun run check')
 assert.ok(checkRuns.indexOf('bun run build:site') < checkRuns.indexOf('bun run test:site'), 'Validation tests the built site')

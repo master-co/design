@@ -5,6 +5,13 @@ on:
   push:
     branches-ignore: [main]
   workflow_call:
+    inputs:
+      retain-site:
+        description: Upload the tested site output for the calling delivery job
+        type: boolean
+        default: false
+# Upload only what a later job downloads, and the browser evidence only when a check fails: each
+# workflow calling this one would otherwise store its own copy of the same commit's captures.
 permissions:
   contents: read
 jobs:
@@ -46,15 +53,18 @@ jobs:
       - run: bun run test:browser
       - run: bun run test:native
       - uses: actions/upload-artifact@v4
+        if: inputs.retain-site
         with:
           name: master-design-site-${{ github.sha }}
           path: site/out
           # The site delivery rebuilds this commit and compares it with these exact tested bytes.
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 7
+          # Only the delivery job of the same run downloads it.
+          retention-days: 1
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: interface-craft-verification
+          name: interface-craft-verification-${{ github.sha }}-${{ github.run_attempt }}
           path: artifacts/
+          retention-days: 7
