@@ -18,7 +18,6 @@ function guideHead(page, origin) {
   return [
     `<link rel="alternate" type="text/markdown" href="${attribute(new URL(page.markdownPath, origin).href)}">`,
     `<link rel="describedby" href="${attribute(origin)}/llms.txt">`,
-    `<meta property="og:url" content="${attribute(url)}">`,
     `<meta property="og:type" content="${home ? 'website' : 'article'}">`,
     '<meta property="og:image:type" content="image/png">',
     '<meta property="og:image:width" content="1200">',
