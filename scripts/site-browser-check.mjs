@@ -68,14 +68,16 @@ const versions = []
 const visualMatrix = []
 const teaching = []
 try {
-  for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
-    if (process.env.SITE_TEST_ENGINE && process.env.SITE_TEST_ENGINE !== engine) continue
+  // The engines share nothing but the read-only server, so they run side by side; each keeps its own findings in order.
+  const verify = async ([engine, launcher]) => {
     const browser = await launcher.launch()
-    versions.push({ engine, version: browser.version() })
+    const version = { engine, version: browser.version() }
+    const results = [], visualMatrix = [], teaching = []
+    const findings = { version, results, visualMatrix, teaching }
     try {
-      if (process.env.SITE_TEST_SECTION === 'expansion') { teaching.push(await verifyExpansion(browser, { origin, engine, artifacts })); continue }
-      if (process.env.SITE_TEST_SECTION === 'readiness') { results.push(...await verifyTeachingReadiness(browser, { origin, engine })); continue }
-      if (process.env.SITE_TEST_SECTION === 'teaching') { teaching.push(await verifyTeaching(browser, { origin, engine, artifacts })); continue }
+      if (process.env.SITE_TEST_SECTION === 'expansion') { teaching.push(await verifyExpansion(browser, { origin, engine, artifacts })); return findings }
+      if (process.env.SITE_TEST_SECTION === 'readiness') { results.push(...await verifyTeachingReadiness(browser, { origin, engine })); return findings }
+      if (process.env.SITE_TEST_SECTION === 'teaching') { teaching.push(await verifyTeaching(browser, { origin, engine, artifacts })); return findings }
       visualMatrix.push(...await verifyVisualMatrix(browser, { origin, engine, artifacts }))
       results.push(...await verifyHeaderReadiness(browser, { origin, engine }))
       const specimen = await browser.newPage({ reducedMotion: 'reduce' })
@@ -176,7 +178,19 @@ try {
       }
       teaching.push(await verifyTeaching(browser, { origin, engine, artifacts }))
       teaching.push(await verifyExpansion(browser, { origin, engine, artifacts }))
+      return findings
     } finally { await browser.close() }
+  }
+  const engines = [['chromium', chromium], ['webkit', webkit]].filter(([engine]) => !process.env.SITE_TEST_ENGINE || process.env.SITE_TEST_ENGINE === engine)
+  // Let both engines finish before failing, so one report names every engine's failure.
+  const runs = await Promise.allSettled(engines.map(verify))
+  const failures = runs.filter(run => run.status === 'rejected').map(run => run.reason)
+  if (failures.length) throw failures.length === 1 ? failures[0] : new AggregateError(failures, failures.map(error => error.message).join('\n\n'))
+  for (const { value } of runs) {
+    versions.push(value.version)
+    results.push(...value.results)
+    visualMatrix.push(...value.visualMatrix)
+    teaching.push(...value.teaching)
   }
   assert.deepEqual(errors, [], 'No browser runtime errors')
   const report = { routes: pages.length, versions, results, visualMatrix, teaching, forcedColors: ['readiness','expansion'].includes(process.env.SITE_TEST_SECTION) || process.env.SITE_TEST_ENGINE === 'webkit' ? 'not run in this selection' : 'Chromium focus checked', screenReader: 'not tested', screenshots: artifacts }

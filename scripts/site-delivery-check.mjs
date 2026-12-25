@@ -37,13 +37,16 @@ assert.equal(tested?.with.name, 'master-design-site-${{ github.sha }}')
 assert.equal(tested.with['include-hidden-files'], true, 'Keep every tested output file')
 assert.equal(tested.if, 'inputs.retain-site', 'Upload the tested output only for a delivery')
 assert.equal(deployWorkflow.jobs.validation.with?.['retain-site'], true, 'The delivery asks validation to keep its tested output')
-for (const step of checkWorkflow.jobs.check.steps.filter(step => step.uses?.startsWith('actions/upload-artifact@'))) {
+for (const step of Object.values(checkWorkflow.jobs).flatMap(job => job.steps).filter(step => step.uses?.startsWith('actions/upload-artifact@'))) {
   assert.ok(step.if === 'failure()' || step === tested, `Upload diagnostics only when a check fails: ${step.with.name}`)
   assert.ok(Number.isInteger(step.with['retention-days']) && step.with['retention-days'] <= 7, `Bound the retention of ${step.with.name}`)
 }
 const checkRuns = checkWorkflow.jobs.check.steps.map(step => step.run ?? '')
 assert.ok(checkRuns.indexOf('bun run check') >= 0, 'Validation runs the delivery checks and tests through bun run check')
 assert.ok(checkRuns.indexOf('bun run build:site') < checkRuns.indexOf('bun run test:site'), 'Validation tests the built site')
+const allRuns = Object.values(checkWorkflow.jobs).flatMap(job => job.steps).map(step => step.run)
+for (const name of ['check:site-pins', 'check:site', 'test:install', 'test:avatars', 'test:typography', 'test:reading', 'test:dashboard', 'test:browser', 'test:native']) assert.ok(allRuns.includes(`bun run ${name}`), `Validation runs ${name}`)
+for (const [name, job] of Object.entries(checkWorkflow.jobs)) assert.equal(job.if, undefined, `${name}: every validation job gates the delivery`)
 assert.ok(checkWorkflow.jobs.check.steps.indexOf(tested) > checkRuns.lastIndexOf('bun run test:site'), 'Upload only the tested output')
 const download = site.steps.find(step => step.uses?.startsWith('actions/download-artifact@'))
 assert.equal(download?.with.name, tested.with.name)
