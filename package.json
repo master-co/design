@@ -35,13 +35,13 @@
     "test:site-delivery": "node --test tests/pages-site-manifest.test.mjs tests/pages-site-release.test.mjs tests/pages-release-github.test.mjs tests/pages-release-target.test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
-    "@types/node": "^24.12.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
     "aronrepo": "4.0.2",
     "husky": "9.1.7",
-    "linkedom": "^0.18.14",
-    "sharp": "0.35.5",
-    "tsx": "4.23.13",
+    "linkedom": "^0.18.15",
+    "sharp": "0.35.6",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "yaml": "^2.8.0"
   },
