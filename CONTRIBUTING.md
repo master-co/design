@@ -26,7 +26,7 @@ Use `bun run dev` for live authoring and `bun run test:site-dev` after changing 
 
 ## Develop locally
 
-Use Node 24.20.0 and Bun 1.4.4 for repository development. This tooling is not a requirement for people using the installed skill.
+Use Node 24.20.0 and Bun 1.5.0 for repository development. This tooling is not a requirement for people using the installed skill.
 
 ```sh
 bun install --frozen-lockfile
