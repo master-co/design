@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.20.0
+          node-version: 24.24.0
       - name: Install the released tag into an empty project
         env:
           TAG: ${{ needs.release.outputs.tag }}

@@ -80,7 +80,7 @@ Edit the skill Markdown, not generated `site/content`. `site/scripts/prepare.ts`
 
 ## Develop
 
-Use Bun 1.5.0 and Node 24.20.0 for repository tooling:
+Use Bun 1.5.0 and Node 24.24.0 for repository tooling:
 
 ```sh
 bun install --frozen-lockfile

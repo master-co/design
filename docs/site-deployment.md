@@ -42,7 +42,7 @@ The Pages project is connected to `master-co/design` with:
 | Cloudflare build variable | Value |
 | --- | --- |
 | `BUN_VERSION` | `1.5.0`, the `packageManager` pin |
-| `NODE_VERSION` | `24.20.0`, as in `.node-version` |
+| `NODE_VERSION` | `24.24.0`, as in `.node-version` |
 | `SKIP_DEPENDENCY_INSTALL` | `1`; the build script runs the frozen install after proving the delivery |
 | `MASTER_DESIGN_PAGES_PROJECT` | The project's name, as in the build command |
 | `MASTER_DESIGN_PAGES_SUBDOMAIN` | Its `pages.dev` subdomain, as in the build command |
