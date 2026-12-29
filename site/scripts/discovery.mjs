@@ -14,7 +14,7 @@ function guideHead(page, origin) {
         mainEntityOfPage: url, isPartOf: { '@id': origin + '/#website' },
       }
   const json = JSON.stringify({ '@context': 'https://schema.org', ...schema, url, inLanguage: 'en', description: page.description }).replaceAll('<', '\\u003c')
-  const imageAlt = attribute(`Master Design — ${page.documentTitle}`)
+  const imageAlt = home ? 'Master Design' : attribute(`Master Design — ${page.documentTitle}`)
   return [
     `<link rel="alternate" type="text/markdown" href="${attribute(new URL(page.markdownPath, origin).href)}">`,
     `<link rel="describedby" href="${attribute(origin)}/llms.txt">`,

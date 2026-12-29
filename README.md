@@ -1,4 +1,7 @@
-![Master Design](assets/brand/master-design-github.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/master-design-github-dark.png">
+  <img alt="Master Design" src="assets/brand/master-design-github-light.png" width="100%">
+</picture>
 
 # Master Design
 

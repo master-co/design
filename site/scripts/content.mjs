@@ -44,6 +44,7 @@ export function webMarkdown(markdown, source) {
 export function metadataFor(page) {
   return {
     title: page.documentTitle,
+    ...(page.route === '/' ? { cover: { src: '/brand/master-design-og.png', alt: 'Master Design', width: 1200, height: 630 } } : {}),
     ...(page.documentTitle !== page.title ? { other: { subject: page.route === '/' ? 'Overview' : page.title, heading: page.title } } : {}),
     description: page.description,
     category: page.category,

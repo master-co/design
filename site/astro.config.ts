@@ -11,7 +11,7 @@ export default defineConfig({
   outDir: './out',
   server: { port: 3400 },
   devToolbar: { enabled: false },
-  vite: { plugins: [stableDevRuntime()] },
+  vite: { resolve: { alias: { '../../public/brand/v2/logo/mark/master-mark-small-on-dark.svg': fileURLToPath(new URL('./assets/brand/master-mark-small-on-dark.svg', import.meta.url)) } }, plugins: [stableDevRuntime()] },
   integrations: [
     masterSite(site),
     { name: 'design-guide-discovery', hooks: { 'astro:build:done': async ({ dir }) => {
