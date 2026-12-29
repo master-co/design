@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 // Representative reading/table and interactive-foundation pages supplement the
@@ -25,7 +26,11 @@ export async function verifyVisualMatrix(browser, { origin, engine, artifacts })
           const parts = [...element.children].filter(node => node.tagName !== 'DIALOG' && visible(node)).map(rect)
           return {
             bounds: rect(element), parts,
-            logos: logo.map(svg => ({ ...rect(svg), viewBox: svg.viewBox.baseVal.width / svg.viewBox.baseVal.height, ink: getComputedStyle(svg.querySelector('path:last-child')).fill, gold: Boolean(svg.querySelector('linearGradient stop')) })),
+            logos: logo.map(svg => ({
+              ...rect(svg),
+              viewBox: svg.viewBox.baseVal.width / svg.viewBox.baseVal.height,
+              images: [...svg.querySelectorAll('image')].filter(visible).map(image => image.href.baseVal),
+            })),
             documentWidth: document.documentElement.scrollWidth,
           }
         })
@@ -34,8 +39,14 @@ export async function verifyVisualMatrix(browser, { origin, engine, artifacts })
         const logo = header.logos[0]
         assert(Math.abs(logo.height - 20) < 1, `${name}: preserve 20px logo height`)
         assert(Math.abs(logo.width / logo.height - logo.viewBox) < 0.05, `${name}: unstretched logo`)
-        assert.equal(logo.ink, theme === 'light' ? 'rgb(21, 21, 23)' : 'rgb(247, 247, 248)', `${name}: neutral logo ink follows theme`)
-        assert(logo.gold, `${name}: gold mark retained`)
+        assert.equal(logo.images.length, 1, `${name}: one visible signature`)
+        const response = await page.request.get(new URL(logo.images[0], origin).href)
+        assert(response.ok(), `${name}: the signature loads`)
+        const artwork = await response.text()
+        const original = new URL(`../assets/brand/logo/master-design-horizontal-small-on-${theme}.svg`, import.meta.url)
+        assert.equal(artwork, await readFile(original, 'utf8'), `${name}: use the small cut for this background`)
+        assert(artwork.includes(theme === 'light' ? 'fill="#151517"' : 'fill="#F7F7F8"'), `${name}: neutral ink`)
+        assert(artwork.includes('<linearGradient') && artwork.includes('<stop'), `${name}: gold mark retained`)
         for (const part of header.parts) {
           assert(part.x >= -1 && part.right <= width + 1 && part.y >= header.bounds.y - 1 && part.bottom <= header.bounds.bottom + 1, `${name}: header part stays inside header`)
         }

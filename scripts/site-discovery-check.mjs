@@ -65,7 +65,13 @@ export async function verifyGuideHead(page, document, output) {
   assert.equal(image.origin, siteOrigin)
   assert(image.pathname.endsWith('.png'), `${page.route} must share a static PNG`)
   assert.equal(one('meta[name="twitter:image"]', 'content'), image.href)
-  assert(one('meta[property="og:image:alt"]', 'content'))
+  const alt = one('meta[property="og:image:alt"]', 'content')
+  assert(alt)
+  assert.equal(one('meta[name="twitter:image:alt"]', 'content'), alt)
+  if (page.route === '/') {
+    assert.equal(alt, 'Master Design')
+    assert.equal(image.pathname, '/brand/master-design-og.png')
+  }
   const png = await readFile(join(output, image.pathname))
   assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
   assert.equal(one('meta[property="og:image:width"]', 'content'), String(png.readUInt32BE(16)))

@@ -14,7 +14,7 @@ function guideHead(page, origin) {
         mainEntityOfPage: url, isPartOf: { '@id': origin + '/#website' },
       }
   const json = JSON.stringify({ '@context': 'https://schema.org', ...schema, url, inLanguage: 'en', description: page.description }).replaceAll('<', '\\u003c')
-  const imageAlt = home ? 'Master Design' : attribute(`Master Design — ${page.documentTitle}`)
+  const imageAlt = attribute(`Master Design — ${page.documentTitle}`)
   return [
     `<link rel="alternate" type="text/markdown" href="${attribute(new URL(page.markdownPath, origin).href)}">`,
     `<link rel="describedby" href="${attribute(origin)}/llms.txt">`,
@@ -22,8 +22,11 @@ function guideHead(page, origin) {
     '<meta property="og:image:type" content="image/png">',
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    `<meta property="og:image:alt" content="${imageAlt}">`,
-    `<meta name="twitter:image:alt" content="${imageAlt}">`,
+    // The shared shell supplies both alt tags for the explicit homepage cover.
+    ...(home ? [] : [
+      `<meta property="og:image:alt" content="${imageAlt}">`,
+      `<meta name="twitter:image:alt" content="${imageAlt}">`,
+    ]),
     `<script type="application/ld+json">${json}</script>`,
   ].join('\n')
 }
